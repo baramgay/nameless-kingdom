@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>이름 없는 왕국</title>
+<meta name="description" content="재를 치워 땅을 되살리는 턴제 전략">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0c1224">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="이름 없는 왕국">
+<meta property="og:description" content="재를 치워 땅을 되살리는 턴제 전략">
+<!-- 올릴 주소가 정해지면 img/og.jpg를 https://로 시작하는 온전한 주소로 바꾼다. 공유 화면은 온전한 주소만 읽는다. -->
+<meta property="og:image" content="https://nameless.gnbc.site/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="강가의 흰 성과 마을 위에 적힌 게임 이름 이름 없는 왕국">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/icon.png" type="image/png">
+<link rel="apple-touch-icon" href="img/icon.png">
+<link rel="preload" href="font/paperlogy-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="font/paperlogy-500.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* 내려받는 파일의 크기. 여기만 고치면 단추와 설치 방법이 함께 바뀐다. */
+:root { --pc: "664MB"; --apk: "318MB"; }
+.pc-size::before { content: var(--pc); }
+.apk-size::before { content: var(--apk); }
+
+@font-face { font-family: Paperlogy; font-weight: 500; font-display: swap; src: url(font/paperlogy-500.woff2) format("woff2"); }
+@font-face { font-family: Paperlogy; font-weight: 700; font-display: swap; src: url(font/paperlogy-700.woff2) format("woff2"); }
+@font-face { font-family: Paperlogy; font-weight: 800; font-display: swap; src: url(font/paperlogy-800.woff2) format("woff2"); }
+
+:root {
+  --night: #0c1224; --deep: #141e3a; --ink: #f1ebdc; --dim: #b4c0dc;
+  --name: #ffe8b2; --gold: #f3cf86; --edge: #be924e; --on-gold: #2f1d06;
+  --paper: #efe3c8; --paper-ink: #2a2012; --paper-dim: #5b4a2d; --paper-line: #c9b48a;
+  --side: max(clamp(1.25rem, 5vw, 6rem), env(safe-area-inset-left), env(safe-area-inset-right));
+  --out: cubic-bezier(.16, 1, .3, 1);
+}
+* { box-sizing: border-box; margin: 0; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; background: var(--night); scrollbar-color: var(--edge) var(--night); }
+body { font: 500 1.0625rem/1.75 Paperlogy, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; color: var(--ink); word-break: keep-all; overflow-wrap: break-word; }
+img, video { display: block; width: 100%; height: auto; }
+h1, h2, h3 { font-weight: 800; letter-spacing: -.025em; line-height: 1.15; text-wrap: balance; }
+p, li { text-wrap: pretty; }
+a { color: inherit; }
+i { font-style: normal; }
+ol { padding: 0; list-style: none; }
+::selection { background: var(--gold); color: var(--on-gold); }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; border-radius: 6px; }
+.nb { white-space: nowrap; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* 내려받기 단추. 손가락으로 쓰는 기기에서는 안드로이드가 앞에 오고 금색이 된다. */
+.pick { display: grid; gap: 1.1rem; reading-flow: flex-visual; }
+.pc, .phone { --bg: rgb(12 18 36 / .82); --line: var(--edge); --fg: var(--name); --over: var(--deep); }
+.pc { --bg: var(--gold); --line: var(--gold); --fg: var(--on-gold); --over: var(--name); }
+@media (pointer: coarse), (max-width: 600px) {
+  .pc { --bg: rgb(12 18 36 / .82); --line: var(--edge); --fg: var(--name); --over: var(--deep); }
+  .phone { --bg: var(--gold); --line: var(--gold); --fg: var(--on-gold); --over: var(--name); order: -1; }
+}
+.btn { display: flex; align-items: center; gap: .95rem; min-height: 4.5rem; padding: .7rem 1.3rem; border: 2px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--fg); text-decoration: none; line-height: 1.4; touch-action: manipulation; user-select: none; -webkit-user-select: none; transition: background-color .16s, transform .12s var(--out); }
+.btn svg { flex: none; width: 1.9rem; height: 1.9rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.btn b { display: block; font-weight: 700; font-size: 1.25rem; letter-spacing: -.01em; }
+.btn small { display: block; font-size: .9375rem; }
+.btn:active { transform: scale(.98); }
+@media (hover: hover) and (pointer: fine) { .btn:hover { background: var(--over); } }
+.pick p { padding: .4rem .15rem 0; font-size: .9375rem; line-height: 1.5; color: var(--dim); }
+
+/* 첫 화면 */
+.hero { position: relative; isolation: isolate; }
+.view img, .view video { object-fit: cover; }
+.view video, .still { display: none; }
+.hero h1 { font-size: clamp(2.875rem, 1.6rem + 5.2vw, 5.75rem); letter-spacing: -.04em; line-height: 1.05; color: var(--name); text-wrap: nowrap; }
+.tag { margin-top: .7rem; font-size: clamp(1.1875rem, 1.05rem + .6vw, 1.5rem); font-weight: 700; line-height: 1.45; }
+.hero .pick { margin-top: 1.6rem; }
+.book { margin-top: 1.1rem; font-weight: 700; }
+.book a { display: inline-block; padding: .6rem 0; color: var(--name); text-underline-offset: .3em; }
+.about { margin-top: 1.6rem; color: var(--dim); max-width: 38em; }
+@media (max-width: 899px) {
+  .view { position: relative; }
+  .view img { height: clamp(15rem, 42svh, 32rem); object-position: 50% 40%; }
+  .view::after { content: ""; position: absolute; inset: 55% 0 0; background: linear-gradient(transparent, var(--night)); }
+  .words { position: relative; margin-top: -3.25rem; padding: 0 var(--side) 4rem; }
+}
+@media (min-width: 600px) and (max-width: 899px) { .hero .pick { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 900px) {
+  .hero { display: grid; align-items: center; min-height: min(88svh, 62rem); padding: 3.5rem var(--side); }
+  .view { position: absolute; inset: 0; z-index: -1; }
+  .view img, .view video { position: absolute; inset: 0; height: 100%; object-position: 0 50%; }
+  .view::after { content: ""; position: absolute; inset: 0; background: linear-gradient(270deg, rgb(12 18 36 / .94) 20%, rgb(12 18 36 / .88) 51%, rgb(12 18 36 / .5) 61%, transparent 78%); }
+  .words { justify-self: end; width: min(35rem, 45vw); }
+  .hero .pick { max-width: 27rem; }
+}
+@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+  .view video { display: block; }
+  .still { display: grid; place-items: center; position: absolute; left: var(--side); bottom: 1.5rem; width: 2.75rem; height: 2.75rem; border: 0; border-radius: 50%; background: rgb(12 18 36 / .78); color: var(--ink); cursor: pointer; }
+  .still svg { width: 1.1rem; height: 1.1rem; fill: currentColor; }
+  .still[aria-pressed=true] .halt, .still:not([aria-pressed=true]) .go { display: none; }
+}
+
+/* 게임 특징 */
+.row { padding: 0 var(--side); max-width: 100rem; margin: auto; }
+.game h3 { font-size: clamp(2rem, 1.4rem + 2.4vw, 3.5rem); color: var(--name); }
+.game p { max-width: 34em; }
+.game figure, .wide { margin: 0; }
+.shot { border-radius: 6px; background: var(--deep); }
+.game > section { padding-top: clamp(4.5rem, 9vw, 9rem); }
+
+.land .row { display: grid; gap: 1rem 4rem; }
+.wipe { position: relative; margin-top: clamp(2rem, 4vw, 3.5rem) !important; overflow: hidden; }
+.wipe img { height: clamp(20rem, 46vw, 52rem); object-fit: cover; object-position: 50% 35%; }
+.wipe .live { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(100deg, #000 calc(var(--cut) - 5%), transparent calc(var(--cut) + 5%)); mask-image: linear-gradient(100deg, #000 calc(var(--cut) - 5%), transparent calc(var(--cut) + 5%)); }
+@property --cut { syntax: "<percentage>"; inherits: false; initial-value: 50%; }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .wipe { view-timeline: --land; }
+    .wipe .live { animation: revive linear both; animation-timeline: --land; animation-range: cover 30% cover 68%; }
+    @keyframes revive { from { --cut: -8%; } to { --cut: 108%; } }
+  }
+}
+
+.towns .row { display: grid; gap: 2rem 4rem; }
+.towns .say p, .maps .say p, .war .say p { margin-top: 1rem; }
+.towns .set { display: grid; gap: clamp(1rem, 2vw, 1.75rem); }
+
+.war .row, .maps .row { display: grid; gap: 2rem 4rem; align-items: center; }
+.war .row { margin-top: clamp(2rem, 4vw, 3.5rem); }
+.held { border: clamp(6px, .8vw, 12px) solid #05070f; border-radius: clamp(18px, 2.4vw, 36px); box-shadow: 0 0 0 1px #33426f; }
+.six { display: grid; grid-template-columns: repeat(2, 1fr); gap: 3px; margin-top: clamp(2.5rem, 5vw, 5rem); }
+
+@media (min-width: 900px) {
+  .land .row { grid-template-columns: 5fr 7fr; align-items: baseline; }
+  .towns .row { grid-template-columns: 4fr 8fr; }
+  .towns .say { position: sticky; top: 22vh; align-self: start; }
+  .war .row, .maps .row { grid-template-columns: 4fr 7fr; }
+}
+
+@media (min-width: 600px) { .six { grid-template-columns: repeat(3, 1fr); } }
+
+/* 설치 */
+.paper { padding: clamp(3.5rem, 7vw, 7rem) 0 calc(clamp(3.5rem, 7vw, 7rem) + env(safe-area-inset-bottom)); background: var(--paper); color: var(--paper-ink); color-scheme: light; }
+.paper :focus-visible { outline-color: var(--night); }
+.paper h2 { font-size: clamp(1.875rem, 1.4rem + 1.9vw, 3rem); }
+.paper h3 { font-size: clamp(1.25rem, 1.15rem + .4vw, 1.5rem); line-height: 1.35; }
+.how { display: grid; gap: 3.5rem 5rem; margin-top: 2.25rem; reading-flow: flex-visual; }
+.how .btn { --bg: var(--night); --line: var(--night); --fg: var(--name); --over: var(--deep); margin-top: 1.75rem; }
+.how ol { counter-reset: n; margin-top: 1rem; }
+.how li { counter-increment: n; position: relative; padding: .95rem 0 .95rem 2.75rem; border-top: 1px solid var(--paper-line); }
+.how li::before { content: counter(n); position: absolute; left: .1rem; top: .62rem; font-size: 1.5rem; font-weight: 800; line-height: 1.6; color: var(--paper-dim); }
+code { font: inherit; font-weight: 700; overflow-wrap: anywhere; }
+.stuck { margin-top: clamp(4rem, 7vw, 6.5rem); display: grid; gap: 1.5rem 5rem; }
+details { border-top: 1px solid var(--paper-line); }
+details:last-child { border-bottom: 1px solid var(--paper-line); }
+summary { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 3.5rem; padding: .9rem 0; font-weight: 700; font-size: 1.125rem; line-height: 1.5; cursor: pointer; list-style: none; touch-action: manipulation; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: ""; flex: none; width: .6rem; height: .6rem; margin: 0 .3rem .3rem; border: solid var(--paper-dim); border-width: 0 2px 2px 0; rotate: 45deg; }
+details[open] summary::after { rotate: 225deg; margin: .3rem .3rem 0; }
+details p { padding-bottom: 1.4rem; max-width: 44em; }
+@media (hover: hover) and (pointer: fine) { summary:hover { color: var(--paper-dim); } }
+@media (min-width: 900px) {
+  .how { grid-template-columns: 1fr 1fr; }
+  .stuck { grid-template-columns: 4fr 8fr; }
+}
+</style>
+</head>
+<body>
+<main>
+<header class="hero">
+  <div class="view">
+    <picture>
+      <source media="(max-width: 899px)" srcset="img/hero-m.webp" width="1080" height="860">
+      <img src="img/hero.webp" width="1920" height="1056" alt="강가의 흰 성과 마을, 멀리 산 위에서 빛나는 금빛 새" fetchpriority="high">
+    </picture>
+    <video muted loop autoplay playsinline disablepictureinpicture tabindex="-1" aria-hidden="true">
+      <source src="film/title.mp4" type="video/mp4" media="(min-width: 900px) and (prefers-reduced-motion: no-preference)">
+    </video>
+  </div>
+  <div class="words">
+    <h1>이름 없는 왕국</h1>
+    <p class="tag">재를 치워 땅을 되살리는 턴제 전략</p>
+    <div class="pick">
+      <div class="pc"><a class="btn" href="https://github.com/baramgay/nameless-kingdom/releases/latest/download/NamelessKingdom-windows.zip"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="12.5" rx="1.5"/><path d="M8.5 20.5h7M12 16.5v4"/></svg><span><b>PC용 내려받기</b> <small>(Windows 64비트 · 약 <i class="pc-size"></i>)</small></span></a>
+        <p>Windows 10·11 64비트 · 압축 파일</p></div>
+      <div class="phone"><a class="btn" href="https://github.com/baramgay/nameless-kingdom/releases/latest/download/NamelessKingdom-android.apk"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.2"/><path d="M10.75 18.5h2.5"/></svg><span><b>안드로이드용 내려받기</b> <small>(전화·태블릿 · 약 <i class="apk-size"></i>)</small></span></a>
+        <p>안드로이드 8.0 이상 · 64비트 ARM</p></div>
+    </div>
+    <p class="book"><a href="manual.html">게임 설명서 보기</a></p>
+    <p class="about">「이름 없는 왕국」은 땅을 덮은 재를 치워 되살리고, 영웅으로 지도를 다니며 병력을 모아 싸우는 혼자 하는 한국어 턴제 전략 게임입니다. 인터넷 연결과 로그인이 필요 없고, 광고와 결제 없이 무료로 즐길 수 있습니다. PC(Windows 10·11 64비트)와 안드로이드 8.0 이상(64비트 ARM) 전화·태블릿에 내려받아 바로 시작하면 됩니다.</p>
+  </div>
+  <button class="still" type="button" aria-pressed="false" aria-label="배경 영상 멈추기" onclick="const v=document.querySelector('video'),p=!v.paused;p?v.pause():v.play();this.setAttribute('aria-pressed',p)">
+    <svg class="halt" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h3.5v12H3zM9.5 2H13v12H9.5z"/></svg><svg class="go" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg>
+  </button>
+</header>
+
+<div class="game">
+<h2 class="unseen">게임 특징</h2>
+
+<section class="land">
+  <div class="row">
+    <h3>되살아나는 땅</h3>
+    <p>영웅이 지도를 다니며 금광과 자원지를 차지하고, 괴물을 물리쳐 유물을 얻습니다. 땅을 덮은 재를 치우면 땅이 되살아나 수입이 늘어납니다.</p>
+  </div>
+  <figure class="wipe">
+    <img src="img/land-ash.webp" srcset="img/land-ash-s.webp 1000w, img/land-ash.webp 1472w" sizes="(min-width: 600px) 100vw, 330px" width="1472" height="1016" loading="lazy" alt="깊은 숲 사이 빈터를 보랏빛 재가 덮은 지도">
+    <img class="live" src="img/land-live.webp" srcset="img/land-live-s.webp 1000w, img/land-live.webp 1472w" sizes="(min-width: 600px) 100vw, 330px" width="1472" height="1016" loading="lazy" alt="재를 치워 풀밭과 광산, 길이 드러난 같은 자리">
+  </figure>
+</section>
+
+<section class="towns">
+  <div class="row">
+    <div class="say">
+      <h3>마을과 병력</h3>
+      <p>캐슬, 네크로폴리스, 램파트 세 세력의 마을에 건물을 올려 매주 병력을 모읍니다. 세력마다 일곱 단계의 부대가 있고, 부대마다 올린 모습도 있습니다.</p>
+    </div>
+    <div class="set">
+      <img class="shot" src="img/castle.webp" srcset="img/castle-s.webp 900w, img/castle.webp 1600w" sizes="(min-width: 900px) 62vw, (min-width: 600px) 92vw, 62vw" width="1600" height="900" loading="lazy" alt="초록 언덕에 파란 지붕 건물이 들어선 캐슬 마을">
+      <img class="shot" src="img/necropolis.webp" srcset="img/necropolis-s.webp 900w, img/necropolis.webp 1600w" sizes="(min-width: 900px) 62vw, (min-width: 600px) 92vw, 62vw" width="1600" height="900" loading="lazy" alt="보랏빛 들판에 뾰족한 어두운 건물이 들어선 네크로폴리스 마을">
+      <img class="shot" src="img/rampart.webp" srcset="img/rampart-s.webp 900w, img/rampart.webp 1600w" sizes="(min-width: 900px) 62vw, (min-width: 600px) 92vw, 62vw" width="1600" height="900" loading="lazy" alt="큰 나무 숲에 나무집이 들어선 램파트 마을">
+    </div>
+  </div>
+</section>
+
+<section class="war">
+  <img class="wide" src="img/siege.webp" srcset="img/siege-s.webp 960w, img/siege.webp 1920w" sizes="(min-width: 600px) 100vw, 66vw" width="1920" height="1080" loading="lazy" alt="성벽을 사이에 두고 두 군대가 맞선 공성전">
+  <div class="row">
+    <div class="say">
+      <h3>주문과 공성전</h3>
+      <p>15×11칸 전장에서 부대를 움직여 한 차례씩 맞붙습니다. 성벽을 부수는 공성전이 벌어지고, 영웅의 주문도 쓸 수 있습니다.</p>
+    </div>
+    <picture>
+      <source media="(max-width: 599px)" srcset="img/spells-m.webp" width="1116" height="844">
+      <img class="shot" src="img/spells.webp" srcset="img/spells-s.webp 960w, img/spells.webp 1600w" sizes="(min-width: 900px) 60vw, 92vw" width="1600" height="900" loading="lazy" alt="전투 중에 펼친 주문책">
+    </picture>
+  </div>
+</section>
+
+<section class="maps">
+  <div class="row">
+    <div class="say">
+      <h3>매번 새 지도</h3>
+      <p>가로세로 36칸의 작은 지도와 72칸의 큰 지도가 할 때마다 새로 만들어지고, 난이도도 네 가지입니다. 이어지는 전투 여정인 원정과 함께 직접 저장·자동 저장을 지원해 언제든 이어 할 수 있습니다.</p>
+    </div>
+    <img class="held" src="img/phone.webp" srcset="img/phone-s.webp 900w, img/phone.webp 1600w" sizes="(min-width: 900px) 58vw, (min-width: 600px) 92vw, 62vw" width="1600" height="720" loading="lazy" alt="전화로 하는 화면. 하얀 성과 광산을 지나 강가로 이어지는 길이 보이는 지도">
+  </div>
+  <div class="six">
+    <img src="img/map-1.webp" width="720" height="520" loading="lazy" alt="강이 가운데를 가르는 지도">
+    <img src="img/map-2.webp" width="720" height="520" loading="lazy" alt="눈 덮인 산맥이 있는 지도">
+    <img src="img/map-3.webp" width="720" height="520" loading="lazy" alt="용암이 흐르는 지도">
+    <img src="img/map-4.webp" width="720" height="520" loading="lazy" alt="숲을 따라 길이 도는 지도">
+    <img src="img/map-5.webp" width="720" height="520" loading="lazy" alt="둥근 폐허가 가운데 있는 지도">
+    <img src="img/map-6.webp" width="720" height="520" loading="lazy" alt="늪과 재가 섞인 지도">
+  </div>
+</section>
+</div>
+
+<div class="paper">
+<div class="row">
+<section aria-labelledby="how">
+  <h2 id="how">설치 방법</h2>
+  <div class="how">
+    <div class="pc">
+      <h3>PC (Windows 10·11 64비트)</h3>
+      <ol>
+        <li>PC용 압축 파일(약 <i class="pc-size"></i>)을 내려받아 원하는 곳에 풉니다.</li>
+        <li>풀린 <code>이름 없는 왕국</code> 폴더를 열고 <code>이름 없는 왕국.exe</code>를 두 번 누릅니다.</li>
+        <li>처음 켤 때 Windows가 알 수 없는 게시자라고 알리면 <b>[추가 정보]</b> → <span class="nb"><b>[실행]</b>을</span> 눌러 시작합니다.</li>
+      </ol>
+      <a class="btn" href="https://github.com/baramgay/nameless-kingdom/releases/latest/download/NamelessKingdom-windows.zip"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="12.5" rx="1.5"/><path d="M8.5 20.5h7M12 16.5v4"/></svg><span><b>PC용 내려받기</b> <small>(Windows 64비트 · 약 <i class="pc-size"></i>)</small></span></a>
+    </div>
+    <div class="phone">
+      <h3>안드로이드 (8.0 이상 · 64비트 ARM 전화·태블릿)</h3>
+      <ol>
+        <li><code>NamelessKingdom-android.apk</code>(약 <i class="apk-size"></i>)를 내려받습니다.</li>
+        <li>내려받은 파일을 열어 설치를 시작합니다.</li>
+        <li>처음 깔 때 설치가 막히면 기기 설정에서 이 설치 출처의 <b>「출처를 알 수 없는 앱 허용」</b>을 켠 뒤 돌아옵니다.</li>
+        <li>설치를 마치고 앱을 열어 바로 시작합니다.</li>
+      </ol>
+      <a class="btn" href="https://github.com/baramgay/nameless-kingdom/releases/latest/download/NamelessKingdom-android.apk"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.2"/><path d="M10.75 18.5h2.5"/></svg><span><b>안드로이드용 내려받기</b> <small>(전화·태블릿 · 약 <i class="apk-size"></i>)</small></span></a>
+    </div>
+  </div>
+</section>
+
+<section class="stuck" aria-labelledby="stuck">
+  <h2 id="stuck">자주 막히는 곳</h2>
+  <div>
+    <details><summary>PC에서 처음 켤 때 Windows가 알 수 없는 게시자라고 알립니다.</summary>
+      <p>알림 창의 [추가 정보]를 누른 뒤 [실행]을 누르면 게임이 열립니다. 압축을 먼저 푼 다음 <code>이름 없는 왕국</code> 폴더 안의 <code>이름 없는 왕국.exe</code>를 실행해 주세요.</p></details>
+    <details><summary>안드로이드에서 설치가 막힙니다.</summary>
+      <p>처음 설치할 때는 기기 설정에서 해당 설치 출처의 「출처를 알 수 없는 앱 허용」을 켜야 합니다. 허용한 뒤 <code>NamelessKingdom-android.apk</code>를 다시 열어 설치를 진행하고, 기기가 안드로이드 8.0 이상(64비트 ARM)인지도 확인해 주세요.</p></details>
+    <details><summary>인터넷 연결이나 로그인, 결제가 필요한가요?</summary>
+      <p>모두 필요 없습니다. 혼자 하는 무료 한국어 게임이며 인터넷 연결과 로그인 없이 즐길 수 있고, 광고와 결제도 없습니다.</p></details>
+    <details><summary>저장이 안 되거나 이전에 하던 판을 이어 하고 싶습니다.</summary>
+      <p>내 차례에 입력을 기다리는 동안 지도 [메뉴]에서 [저장하고 나가기]를 누르면 됩니다. 나가지 않고 저장하려면 [설정] → [저장] → [지금 저장]을 누르세요. 전투 중에도 됩니다. 앱을 뒤로 보내거나 끌 때도 자동으로 저장되고, 시작 화면의 [이어하기]에서 계속할 수 있습니다. 저장 오류가 나면 시작 화면의 [이어하기] 위 알림을 확인해 주세요.</p></details>
+  </div>
+</section>
+</div>
+</div>
+</main>
+</body>
+</html>
